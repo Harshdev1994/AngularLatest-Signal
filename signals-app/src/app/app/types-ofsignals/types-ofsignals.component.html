@@ -1,0 +1,104 @@
+<div class="todo-container">
+  <h1>📝 Todo App with Angular Signals</h1>
+
+  <!-- Input Section -->
+  <div class="input-section">
+    <input
+      type="text"
+      [(ngModel)]="inputValue"
+      (keyup.enter)="addTodo()"
+      placeholder="Add a new todo..."
+      class="todo-input"
+    />
+    <button (click)="addTodo()" class="btn btn-add">Add Todo</button>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-label">Total:</span>
+      <span class="stat-value">{{ totalTodos() }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Completed:</span>
+      <span class="stat-value completed">{{ completedCount() }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Pending:</span>
+      <span class="stat-value pending">{{ pendingCount() }}</span>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <button 
+      (click)="filterType.set('all')"
+      [class.active]="filterType() === 'all'"
+      class="filter-btn"
+    >
+      All
+    </button>
+    <button 
+      (click)="filterType.set('pending')"
+      [class.active]="filterType() === 'pending'"
+      class="filter-btn"
+    >
+      Pending
+    </button>
+    <button 
+      (click)="filterType.set('completed')"
+      [class.active]="filterType() === 'completed'"
+      class="filter-btn"
+    >
+      Completed
+    </button>
+  </div>
+
+  <!-- Todos List -->
+  <div class="todos-list">
+    @if (filteredTodos().length === 0) {
+      <p class="empty-state">
+        @if (filterType() === 'all') {
+          No todos yet. Add one to get started! 🚀
+        } @else if (filterType() === 'completed') {
+          No completed todos yet. 📭
+        } @else {
+          No pending todos. Great job! ✨
+        }
+      </p>
+    } @else {
+      @for (todo of filteredTodos(); track todo.id) {
+        <div class="todo-item" [class.completed]="todo.completed">
+          <input
+            type="checkbox"
+            [checked]="todo.completed"
+            (change)="toggleTodo(todo.id)"
+            class="checkbox"
+          />
+          <span class="todo-title">{{ todo.title }}</span>
+          <button
+            (click)="deleteTodo(todo.id)"
+            class="btn btn-delete"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Action Section -->
+  @if (todos().length > 0) {
+    <div class="action-section">
+      @if (completedCount() > 0) {
+        <button (click)="clearCompleted()" class="btn btn-secondary">
+          Clear Completed
+        </button>
+      }
+      <button (click)="clearAll()" class="btn btn-danger">
+        Clear All
+      </button>
+    </div>
+  }
+</div>
+
